@@ -1,33 +1,51 @@
 import os
 import datetime
+from pathlib import Path
 
 # デフォルトの保存先ファイル
 DEFAULT_OUTPUT_FILE = "files/output.txt"
 
-def saver(text: str, 
-                    output_file: str = DEFAULT_OUTPUT_FILE) -> None:
+
+def saver(text: str, output_file: str = DEFAULT_OUTPUT_FILE) -> str:
     """
-    文字起こしされたテキストを、タイムスタンプ付きで指定ファイルに追記（append）する。
+    文字起こしされたテキストを新しいファイルとして保存する。
+
+    - 指定の `output_file` が存在しない場合はそのファイル名で保存します。
+    - 既に存在する場合は連番ファイル（例: output_1.txt, output_2.txt...）を作成して保存します。
 
     Args:
-        text (str): 保存する文字列。
-        output_file (str): 保存先のファイルパス。
-                           親ディレクトリが存在しない場合は作成を試みる。
+        text: 保存する文字列。
+        output_file: ベースの出力ファイルパス（既定: files/output.txt）。
+
+    Returns:
+        作成したファイルのパス（文字列）。
     """
-    
-    # 保存先ディレクトリの確認・作成
-    output_dir = os.path.dirname(output_file)
-    if output_dir: # ルートディレクトリへの保存（''）でない場合
-        os.makedirs(output_dir, exist_ok=True)
-        
-    # 追記するエントリの作成
-    timestamp = datetime.datetime.now().isoformat()
-    log_entry = f"[{timestamp}]\n{text}\n\n" # タイムスタンプと本文、間に空行
-    
-    # ファイルに追記
+    out_path = Path(output_file)
+    out_dir = out_path.parent
+    if str(out_dir) and not out_dir.exists():
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+    # 既にファイルがある場合は連番で新規ファイルを作る
+    if out_path.exists():
+        base = out_path.stem
+        suffix = out_path.suffix or ".txt"
+        n = 1
+        while True:
+            candidate = out_dir / f"{base}_{n}{suffix}"
+            if not candidate.exists():
+                file_path = candidate
+                break
+            n += 1
+    else:
+        file_path = out_path
+
+    entry = f"[{datetime.datetime.now().isoformat()}]\n{text}\n"
+
     try:
-        with open(output_file, "a", encoding="utf-8") as f:
-            f.write(log_entry)
-        print(f"Transcript saved to {output_file}")
+        with file_path.open("w", encoding="utf-8") as f:
+            f.write(entry)
+        print(f"Transcript saved to {file_path}")
+        return str(file_path)
     except IOError as e:
-        print(f"Error: Failed to write to file {output_file}: {e}")
+        print(f"Error: Failed to write to file {file_path}: {e}")
+        raise

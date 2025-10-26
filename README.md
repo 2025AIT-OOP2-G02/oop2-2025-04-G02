@@ -29,7 +29,8 @@ tqdm\
 more-itertools\
 tiktoken\
 huggingface_hub\
-scipy
+scipy\
+pyaudioop
 
 ### インストール方法
 

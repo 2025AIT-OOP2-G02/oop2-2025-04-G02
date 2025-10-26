@@ -7,5 +7,4 @@ more-itertools
 tiktoken
 huggingface_hub
 scipy
-os
-datetime
+pyaudioop
